@@ -168,7 +168,8 @@ foreach ($file in $files) {
 
     $matched = $false
     foreach ($pat in $patterns) {
-        if ($lowerName -like $pat -or $baseName -like $pat) {
+        # "*." means files with no extension
+        if (($pat -eq '*.' -and -not [System.IO.Path]::GetExtension($baseName)) -or $lowerName -like $pat -or $baseName -like $pat) {
             $matched = $true
             break
         }

@@ -5,7 +5,7 @@ import { useAppLogStore } from './appLogs'
 import { usePreferenceStore } from './preferences'
 import { useVueTorrentStore } from './vuetorrent'
 import { useDialogStore } from './dialog'
-import { createLimiter, extractMagnetHash, normalizeExtension } from '@/utils/helpers'
+import { createLimiter, extractMagnetHash, NO_EXTENSION, normalizeExtension } from '@/utils/helpers'
 import { FilePriority, FilterState } from '@/constants/qbit'
 import { StopCondition } from '@/constants/qbit/AppPreferences'
 import { TorrentState as QbitTorrentState } from '@/constants/qbit/TorrentState'
@@ -39,7 +39,7 @@ export function getBlockedFileIds(files: TorrentFile[], blockedExts: string[]): 
     .filter(f => {
       const namePart = f.name.replace(/\\/g, '/').split('/').pop() ?? f.name
       const dotIdx = namePart.lastIndexOf('.')
-      if (dotIdx === -1) return false
+      if (dotIdx === -1) return extSet.has(NO_EXTENSION)
       return extSet.has(namePart.slice(dotIdx).toLowerCase())
     })
     .map(f => f.index)

@@ -62,6 +62,13 @@ describe('addTorrents Helpers & Logic', () => {
   })
 
   describe('getBlockedFileIds', () => {
+    it('matches files with no extension when "." (or "*.") is excluded', () => {
+      const files = ['Show/Release H264-CAKES', 'v1.0/README', 'a.mkv', '.env'].map((name, index) => ({ index, name }))
+      expect(getBlockedFileIds(files as any, ['.'])).toEqual([0, 1])
+      expect(getBlockedFileIds(files as any, ['*.'])).toEqual([0, 1])
+      expect(getBlockedFileIds(files as any, ['.mkv'])).toEqual([2])
+    })
+
     const files = [
       { index: 0, name: 'movie.mp4', size: 1000, progress: 0, priority: 1, is_seed: false, piece_range: [0, 10], availability: 1 },
       { index: 1, name: 'info.nfo', size: 100, progress: 0, priority: 1, is_seed: false, piece_range: [11, 12], availability: 1 },

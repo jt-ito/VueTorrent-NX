@@ -1,6 +1,10 @@
+/** Entry in the exclusion list meaning "files with no extension". Saved to qBittorrent as `*.`, so the background scripts see it too */
+export const NO_EXTENSION = '.'
+
 export function normalizeExtension(raw: string): string | null {
   const trimmed = raw.trim()
   if (!trimmed) return null
+  if (trimmed === NO_EXTENSION || trimmed === '*.') return NO_EXTENSION
   const normalized = trimmed.toLowerCase().replace(/^[\*\.]+/, '')
   if (!normalized) return null
   return '.' + normalized

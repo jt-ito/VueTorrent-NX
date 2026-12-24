@@ -129,7 +129,13 @@ fi
 # Sanitize: only allow alphanumeric characters, hyphens, and underscores in extensions
 EXT_PATTERNS=$(echo "$RAW_EXCLUSIONS" | sed 's/\\n/\n/g; s/\\r//g' | tr ',' '\n' | sed 's/^[ *.]*//; s/[ *.]*$//' | grep -v '^$' | tr -cd 'a-zA-Z0-9_\n' | tr '\n' '|' | sed 's/|$//')
 
-if [ -z "$EXT_PATTERNS" ]; then
+# A "*." entry means files with no extension (the sanitising above drops it, so look for it separately)
+NO_EXT=0
+if echo "$RAW_EXCLUSIONS" | sed 's/\\n/\n/g; s/\\r//g' | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -qx '\*\.'; then
+  NO_EXT=1
+fi
+
+if [ -z "$EXT_PATTERNS" ] && [ "$NO_EXT" = "0" ]; then
   log "No valid exclusion patterns parsed."
   exit 0
 fi
@@ -156,34 +162,31 @@ if ! echo "$FILES" | grep -q '"name":'; then
 fi
 
 # Find file indices matching excluded extensions using awk
-MATCHED_IDS=$(echo "$FILES" | awk -v pat="$EXT_PATTERNS" '
-BEGIN {
-  pattern = "\\.(" pat ")$"
+MATCHED_IDS=$(echo "$FILES" | awk -v pat="$EXT_PATTERNS" -v noext="$NO_EXT" '
+# Value of a "key": in a JSON object, using only POSIX awk (BusyBox has no 3-argument match)
+function field(item, key, value_re,    found) {
+  if (!match(item, "\"" key "\":[ \t]*" value_re)) return ""
+  found = substr(item, RSTART, RLENGTH)
+  sub("^\"" key "\":[ \t]*\"?", "", found)
+  sub("\"$", "", found)
+  return found
 }
 {
   n = split($0, items, "}")
   for (i = 1; i <= n; i++) {
-    item = items[i]
-    if (item ~ /"name":/ && item ~ /"index":/) {
-      match(item, /"name":\s*"([^"]+)"/, arr_name)
-      match(item, /"index":\s*([0-9]+)/, arr_idx)
-      match(item, /"priority":\s*([0-9]+)/, arr_prio)
-      
-      fname = arr_name[1]
-      idx = arr_idx[1]
-      prio = arr_prio[1]
-      
-      if (tolower(fname) ~ pattern && prio != "0" && idx != "") {
-        if (matched != "") {
-          matched = matched "|" idx
-        } else {
-          matched = idx
-        }
-      }
+    fname = tolower(field(items[i], "name", "\"[^\"]+\""))
+    idx = field(items[i], "index", "[0-9]+")
+    prio = field(items[i], "priority", "[0-9]+")
+    if (fname == "" || idx == "" || prio == "0") continue
+
+    base = fname
+    sub(".*/", "", base)
+    if ((pat != "" && fname ~ ("[.](" pat ")$")) || (noext == "1" && index(base, ".") == 0)) {
+      matched = (matched == "") ? idx : matched "|" idx
     }
   }
-  print matched
-}')
+}
+END { print matched }')
 
 # Validate that MATCHED_IDS contains only integer IDs separated by pipes
 if [ -n "$MATCHED_IDS" ] && echo "$MATCHED_IDS" | grep -Eq '^[0-9]+(\|[0-9]+)*$'; then

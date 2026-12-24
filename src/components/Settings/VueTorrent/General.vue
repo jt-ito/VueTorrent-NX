@@ -12,7 +12,7 @@ import qbit from '@/services/qbit'
 import { Github } from '@/services/Github'
 import { useAppStore, useDialogStore, useHistoryStore, useTorrentStore, useVueTorrentStore, usePreferenceStore } from '@/stores'
 import { DarkLegacy, DarkOled, DarkRedesigned, LightLegacy, LightRedesigned } from '@/themes'
-import { normalizeExtension } from '@/utils/helpers'
+import { NO_EXTENSION, normalizeExtension } from '@/utils/helpers'
 
 const { t } = useI18nUtils()
 const appStore = useAppStore()
@@ -89,8 +89,8 @@ function doAddExtension(normalized: string) {
   extensionInput.value = ''
 }
 
-function addExtension() {
-  const normalized = normalizeExtension(extensionInput.value)
+function addExtension(raw: string = extensionInput.value) {
+  const normalized = normalizeExtension(raw)
   if (!normalized) return
 
   if (vueTorrentStore.draftBlockedExtensions.includes(normalized)) {
@@ -556,7 +556,7 @@ function openDurationFormatHelp() {
           <!-- Chip list of current extensions -->
           <div class="d-flex align-center flex-wrap ga-1 mb-2">
             <v-chip
-              v-for="ext in vueTorrentStore.draftBlockedExtensions"
+              v-for="ext in vueTorrentStore.draftBlockedExtensions.filter(e => e !== NO_EXTENSION)"
               :key="ext"
               closable
               size="small"
@@ -580,9 +580,15 @@ function openDurationFormatHelp() {
             :placeholder="t('settings.vuetorrent.general.torrent_adding.blocked_ext_placeholder')"
             :label="t('settings.vuetorrent.general.torrent_adding.blocked_ext_add')"
             append-inner-icon="mdi-plus"
-            @click:append-inner="addExtension"
-            @keydown.enter.prevent="addExtension"
-            @keydown.comma.prevent="addExtension" />
+            @click:append-inner="addExtension()"
+            @keydown.enter.prevent="addExtension()"
+            @keydown.comma.prevent="addExtension()" />
+          <v-checkbox
+            :model-value="vueTorrentStore.draftBlockedExtensions.includes(NO_EXTENSION)"
+            :label="t('settings.vuetorrent.general.torrent_adding.blocked_no_ext')"
+            density="compact"
+            hide-details
+            @update:model-value="checked => (checked ? addExtension(NO_EXTENSION) : removeExtension(NO_EXTENSION))" />
 
           <!-- Background Auto-Exclusion Section -->
           <v-card variant="flat" class="mt-3 pa-3">

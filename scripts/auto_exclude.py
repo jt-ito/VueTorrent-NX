@@ -390,7 +390,9 @@ def process_torrent(
 
         matched = False
         for pat in patterns:
-            if fnmatch.fnmatch(lower_name, pat) or fnmatch.fnmatch(base_name, pat):
+            # "*." means files with no extension
+            no_ext = pat == "*." and "." not in base_name
+            if no_ext or fnmatch.fnmatch(lower_name, pat) or fnmatch.fnmatch(base_name, pat):
                 matched = True
                 break
 

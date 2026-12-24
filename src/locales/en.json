@@ -1246,9 +1246,11 @@
           "skip_single_file_hint": "Automatically begins downloading if the torrent only contains 1 file, bypassing the selector.",
           "blocked_ext_label": "Auto-skip files with these extensions",
           "blocked_ext_hint": "Files with these extensions will automatically be skipped (priority set to Do Not Download). Works with or without the file picker.",
+          "blocked_no_ext": "Also exclude files with no extension",
           "blocked_ext_native_note": "For always-on filtering that doesn't depend on VueTorrent being open, also enable qBittorrent's own 'Excluded file names' setting under Downloads preferences — through testing, it seems to be working, but just be aware this native setting has known bugs in some qBittorrent versions where it's silently ignored for magnet links and RSS/automation-added torrents.",
           "blocked_ext_add": "Add extension (e.g. -> .nfo, .jpg)",
           "blocked_ext_placeholder": ".nfo",
+          "disclaimer_dialog_title": "File Exclusion & Background Setup Notice",
           "keep_alive": "Keep session alive when tab is in background",
           "keep_alive_hint": "Sends a small ping to qBittorrent every 30 seconds when the browser tab is hidden, preventing session timeout.",
           "apiKey": {
